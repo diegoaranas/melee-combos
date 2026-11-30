@@ -5,12 +5,38 @@ const fs = require("fs");
 const path = require("path");
 const readline = require("readline");
 const { spawn } = require("child_process");
-const { COMPILED, runSelf } = require("./self");
-
-// The exe keeps its data in its own folder, like slippi-upset.
-if (COMPILED) process.chdir(path.dirname(process.execPath));
+const { COMPILED, EXE_DIR, DATA_DIR, runSelf, ensureDir } = require("./self");
 
 const sub = process.argv[2];
+
+// Versions before 1.1 kept their data next to the exe. Move it to DATA_DIR the first time a
+// newer exe runs from that folder.
+const OLD_DATA = ["config.json", "data", "out", "tools", "render"];
+function moveOldData() {
+  if (fs.existsSync(path.join(DATA_DIR, "config.json"))) return;
+  const found = OLD_DATA.filter((f) => fs.existsSync(path.join(EXE_DIR, f)));
+  if (!found.includes("config.json")) return;
+  ensureDir(DATA_DIR);
+  for (const f of found) {
+    const from = path.join(EXE_DIR, f);
+    const to = path.join(DATA_DIR, f);
+    if (fs.existsSync(to)) fs.rmSync(to, { recursive: true, force: true });
+    try {
+      fs.renameSync(from, to);
+    } catch {
+      // Another drive: copy, and leave the old copy in place.
+      fs.cpSync(from, to, { recursive: true });
+    }
+  }
+  console.log(`Moved your data from ${EXE_DIR} to ${DATA_DIR}.
+`);
+}
+
+if (COMPILED) {
+  if (!sub) moveOldData();
+  ensureDir(DATA_DIR);
+  process.chdir(DATA_DIR);
+}
 
 if (sub === "index-worker" || sub === "ff-worker" || sub === "features" || sub === "review" || sub === "render") {
   // The scripts read their own arguments from process.argv[2...]; drop the subcommand.
@@ -60,7 +86,8 @@ async function main() {
   const { rank } = require("./rank");
   console.log("melee-combos: finds your best punishes in your Slippi replays\n");
   const cfg = await setup();
-  console.log(`Connect code ${cfg.code}, replays in ${cfg.replays}\n`);
+  console.log(`Connect code ${cfg.code}, replays in ${cfg.replays}`);
+  console.log(`Your data is kept in ${process.cwd()}\n`);
   await update();
 
   for (;;) {
@@ -96,7 +123,8 @@ A Dolphin window plays each punish. Click back on THIS window, then press:
         if (process.platform === "win32") spawn("explorer", [path.resolve("out", "clips")], { detached: true, stdio: "ignore" }).unref();
       } else if (choice === "4") {
         const { exportPackage } = require("./share");
-        const zip = path.resolve(`ratings-${require("./config").codeSlug(cfg.code)}.zip`);
+        // Next to the exe, where it's easy to find, rather than in the data folder.
+        const zip = path.resolve(COMPILED ? EXE_DIR : ".", `ratings-${require("./config").codeSlug(cfg.code)}.zip`);
         const r = exportPackage(zip, { onProgress: (n) => console.log(`\nPacking your ratings and the ${n} replays they come from ...`) });
         const mb = (r.bytes / 1e6).toFixed(0);
         console.log(`\nWrote ${zip} (${mb} MB):

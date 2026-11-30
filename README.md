@@ -10,8 +10,10 @@ setup, rating and sending your ratings back.
 
 1. Download [`melee-combos_windows_amd64.exe`](https://github.com/diegoaranas/melee-combos/releases/latest/download/melee-combos_windows_amd64.exe)
    from the [latest release](https://github.com/diegoaranas/melee-combos/releases/latest).
-2. Put it in its own folder. It keeps its data next to itself.
-3. Double-click it.
+2. Double-click it, from wherever you saved it. It keeps its data in `%LOCALAPPDATA%\melee-combos`,
+   so a new version run from anywhere carries on where the old one left off. Versions before
+   1.1 kept their data next to the exe: run the new exe once from that folder and it moves the
+   data over.
 
 You need Windows and Slippi Launcher with your replay folder and Melee ISO set in its
 settings. Your connect code and replay folder are detected automatically.

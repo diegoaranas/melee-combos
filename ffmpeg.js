@@ -1,4 +1,4 @@
-// Locate ffmpeg (on PATH, or tools/ffmpeg.exe next to the app), downloading it on Windows the
+// Locate ffmpeg (on PATH, or tools/ffmpeg.exe in the app's data folder), downloading it on Windows the
 // first time videos are made.
 const fs = require("fs");
 const path = require("path");

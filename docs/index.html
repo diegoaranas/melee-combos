@@ -186,8 +186,8 @@ footer { color: var(--muted); font-size: 0.9rem; }
         <p class="sub">On the GitHub page, under <strong>Assets</strong>, click <code>melee-combos_windows_amd64.exe</code>.</p>
       </div></li>
       <li><div>
-        <h3>Give it its own folder</h3>
-        <p class="sub">Make a new folder, for example <code>Documents\melee-combos</code>, and move the file there. The app saves its data next to itself.</p>
+        <h3>Put it somewhere you'll find it</h3>
+        <p class="sub">Your Desktop or Downloads is fine. The app keeps its data in <code>%LOCALAPPDATA%\melee-combos</code>, wherever the file itself is.</p>
       </div></li>
       <li><div>
         <h3>Double-click it</h3>
@@ -259,7 +259,7 @@ footer { color: var(--muted); font-size: 0.9rem; }
 
   <section aria-labelledby="update">
     <h2 id="update">Updating</h2>
-    <p>Download the new version and replace the old file in the same folder. Your ratings and replay data stay where they are. New versions also include everyone else's ratings.</p>
+    <p>Download the new version and run it from anywhere; you can delete the old file. Your ratings and replay data are kept in <code>%LOCALAPPDATA%\melee-combos</code>, so the new version picks up where you left off. (Coming from a version before 1.1? Run the new one once from the old app's folder and it moves your data over.) New versions also include everyone else's ratings.</p>
   </section>
 
   <section aria-labelledby="help">
@@ -279,11 +279,11 @@ footer { color: var(--muted); font-size: 0.9rem; }
       </details>
       <details>
         <summary>The window closed right away</summary>
-        <p>It may have been moved out of its folder or blocked by antivirus. Put it back in its own folder and run it again; if your antivirus quarantined it, allow it there.</p>
+        <p>It may have been blocked by antivirus. If your antivirus quarantined it, allow it there and run it again.</p>
       </details>
       <details>
         <summary>It picked the wrong connect code</summary>
-        <p>Delete <code>config.json</code> in the app's folder and start the app again. It will ask for your code.</p>
+        <p>Delete <code>config.json</code> in <code>%LOCALAPPDATA%\melee-combos</code> (paste that into File Explorer's address bar) and start the app again. It will ask for your code.</p>
       </details>
     </div>
   </section>

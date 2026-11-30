@@ -6,6 +6,9 @@ const { spawn, spawnSync } = require("child_process");
 
 const COMPILED = !/^(node|bun)(\.exe)?$/i.test(path.basename(process.execPath));
 const APP = path.join(__dirname, "app.js");
+const EXE_DIR = path.dirname(process.execPath);
+// The exe keeps its data in one fixed folder, so a new version downloaded anywhere finds it.
+const DATA_DIR = path.join(process.env.LOCALAPPDATA || path.join(require("os").homedir(), "AppData", "Local"), "melee-combos");
 
 // [command, args] that run `app <sub> ...args`.
 function selfCommand(sub, args = []) {
@@ -34,4 +37,4 @@ function ensureDir(dir) {
   }
 }
 
-module.exports = { COMPILED, runSelf, spawnSelf, ensureDir };
+module.exports = { COMPILED, EXE_DIR, DATA_DIR, runSelf, spawnSelf, ensureDir };
