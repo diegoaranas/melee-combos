@@ -18,7 +18,7 @@ if (sub === "index-worker" || sub === "ff-worker" || sub === "features" || sub =
   if (sub === "index-worker") require("./index.js");
   else if (sub === "ff-worker") require("./framefeat.js");
   else if (sub === "features") require("./features.js");
-  else if (sub === "review") require("./review.js");
+  else if (sub === "review") require("./review.js").review(Number(process.argv[2] || 40)).then(() => process.exit(0));
   else require("./render.js");
 } else {
   main().catch(async (e) => {
@@ -45,7 +45,7 @@ function countRatings() {
 function watchTop(cfg, n) {
   const { readCsv } = require("./csv");
   const top = readCsv("data/ranked.csv").slice(0, n);
-  fs.mkdirSync("out", { recursive: true });
+  require("./self").ensureDir("out");
   const queue = path.resolve("out/queue_top.json");
   fs.writeFileSync(queue, JSON.stringify({
     mode: "queue", replay: "", isRealTimeMode: false, outputOverlayFiles: false,
@@ -81,8 +81,9 @@ A Dolphin window plays each punish. Click back on THIS window, then press:
   x = great   g = good   b = bad (then 1 = repetitive, 2 = opponent was acting, 3 = other)
   s = skip    r = replay   q = stop rating`);
         await ask("Press Enter to start.");
-        runSelf("review", ["40"]);
-        console.log("Updating your ranking with the new ratings ...");
+        // In this process, not a child: see review.js.
+        await require("./review").review(40);
+        console.log("Updating your ranking with the new ratings (this can take a minute) ...");
         rank({ quiet: true });
         console.log("Saved. Use option 4 when you want to send your ratings back.");
       } else if (choice === "2") {
