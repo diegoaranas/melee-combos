@@ -16,13 +16,13 @@ function receive(zipFile) {
   const slug = ratings.name.replace(/^ratings-/, "").replace(/\.json$/, "");
   if (!/^[A-Za-z0-9-]+$/.test(slug)) throw new Error(`unexpected file name ${ratings.name}`);
 
-  fs.mkdirSync("shared", { recursive: true });
+  require("./self").ensureDir("shared");
   const sharedFile = path.join("shared", `${slug}.json`);
   const previous = fs.existsSync(sharedFile) ? JSON.parse(fs.readFileSync(sharedFile, "utf8")).rows.length : 0;
   fs.writeFileSync(sharedFile, JSON.stringify(data) + "\n");
 
   const dir = path.join("received", slug);
-  fs.mkdirSync(dir, { recursive: true });
+  require("./self").ensureDir(dir);
   let games = 0;
   for (const e of entries) {
     const m = e.name.match(/^replays\/([^/\\]+\.slp)$/);

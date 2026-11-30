@@ -23,4 +23,15 @@ function spawnSelf(sub, args = [], opts = {}) {
   return spawn(cmd, a, opts);
 }
 
-module.exports = { COMPILED, runSelf, spawnSelf };
+// fs.mkdirSync(dir, { recursive: true }), except that an existing folder is never an error. Bun's
+// version throws EEXIST when the folder has the Windows ReadOnly attribute.
+function ensureDir(dir) {
+  const fs = require("fs");
+  try {
+    fs.mkdirSync(dir, { recursive: true });
+  } catch (e) {
+    if (e.code !== "EEXIST" || !fs.statSync(dir).isDirectory()) throw e;
+  }
+}
+
+module.exports = { COMPILED, runSelf, spawnSelf, ensureDir };

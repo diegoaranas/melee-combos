@@ -54,7 +54,7 @@ function exportRatings(out, { quiet = false } = {}) {
   for (const [k, f] of feats) if (f.label === "1" && !ratings.has(k)) rows.push(row(f, { rating: 1, reason: "clipped", time: null }));
 
   out = out || `shared/${codeSlug(code)}.json`;
-  fs.mkdirSync(path.dirname(out), { recursive: true });
+  require("./self").ensureDir(path.dirname(out));
   fs.writeFileSync(out, JSON.stringify({ rater: code, exported: new Date().toISOString(), rows }) + "\n");
   if (!quiet) console.log(`Wrote ${out}: ${rows.length} rated punishes${missing ? ` (${missing} ratings skipped: replay no longer indexed)` : ""}.`);
   return { out, count: rows.length, replays: [...replays] };

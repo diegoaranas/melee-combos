@@ -23,7 +23,7 @@ async function ensure() {
   const dir = path.dirname(LOCAL);
   const tmp = path.join(dir, "ffmpeg-download");
   fs.rmSync(tmp, { recursive: true, force: true });
-  fs.mkdirSync(tmp, { recursive: true });
+  require("./self").ensureDir(tmp);
   const zip = path.join(tmp, "ffmpeg.zip");
   const res = await fetch(URL);
   if (!res.ok) throw new Error(`ffmpeg download failed: HTTP ${res.status}`);

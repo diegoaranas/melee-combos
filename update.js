@@ -48,7 +48,7 @@ function workers(sub, prefix, total, label) {
 
 async function update() {
   const cfg = load();
-  fs.mkdirSync("data", { recursive: true });
+  require("./self").ensureDir("data");
   const t = Date.now();
   const step = (msg) => console.log(`[${Math.round((Date.now() - t) / 1000)}s] ${msg}`);
   const total = walk(cfg.replays).length;

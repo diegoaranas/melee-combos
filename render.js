@@ -69,7 +69,7 @@ function prepareDolphin() {
   const exe = path.join(DOLPHIN_DIR, path.basename(cfg.dolphin));
   if (!fs.existsSync(exe)) {
     console.log(`Copying playback Dolphin to ${DOLPHIN_DIR} ...`);
-    fs.mkdirSync(path.join(DOLPHIN_DIR, "User"), { recursive: true });
+    require("./self").ensureDir(path.join(DOLPHIN_DIR, "User"));
     for (const e of fs.readdirSync(src, { withFileTypes: true })) {
       if (e.isFile()) fs.copyFileSync(path.join(src, e.name), path.join(DOLPHIN_DIR, e.name));
     }
@@ -134,13 +134,13 @@ function encode(i, tmp, out) {
 
 (async () => {
   const clips = what === "great" ? clipsFromRatings(2) : what === "good" ? clipsFromRatings(1) : clipsFromQueue(what);
-  fs.mkdirSync(OUT, { recursive: true });
+  require("./self").ensureDir(OUT);
   const todo = clips.map((c, i) => ({ ...c, i, out: path.join(OUT, `${c.name}.mp4`) })).filter((c) => !fs.existsSync(c.out));
   console.log(`${clips.length} clips, ${clips.length - todo.length} already rendered, ${todo.length} to go -> ${OUT}`);
   if (!todo.length) return;
   const exe = prepareDolphin();
   const tmp = path.join(RENDER, "tmp");
-  fs.mkdirSync(tmp, { recursive: true });
+  require("./self").ensureDir(tmp);
 
   let done = 0, failed = 0;
   const worker = async () => {
